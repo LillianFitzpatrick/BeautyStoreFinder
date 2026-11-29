@@ -33,6 +33,9 @@ class MainActivity : AppCompatActivity() {
         val addStoreCard =
             findViewById<CardView>(R.id.addStoreCard)
 
+        val viewMapCard =
+            findViewById<CardView>(R.id.viewMapCard)
+
         viewStoresCard.setOnClickListener {
             startActivity(
                 Intent(this, StoreListActivity::class.java)
@@ -42,6 +45,12 @@ class MainActivity : AppCompatActivity() {
         addStoreCard.setOnClickListener {
             startActivity(
                 Intent(this, AddEditActivity::class.java)
+            )
+        }
+
+        viewMapCard.setOnClickListener {
+            startActivity(
+                Intent(this, MapListActivity::class.java)
             )
         }
 
