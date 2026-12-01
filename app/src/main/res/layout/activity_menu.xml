@@ -216,7 +216,7 @@
                     android:layout_width="38dp"
                     android:layout_height="38dp"
                     android:layout_gravity="center"
-                    app:srcCompat="@drawable/ic_shopping_bag_24" />
+                    app:srcCompat="@drawable/ic_map" />
             </androidx.cardview.widget.CardView>
 
             <LinearLayout

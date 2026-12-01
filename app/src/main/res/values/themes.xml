@@ -6,4 +6,21 @@
     </style>
 
     <style name="Theme.BeautyStoreFinder" parent="Base.Theme.BeautyStoreFinder" />
+
+
+    <!-- Splash screen theme -->
+    <style name="Theme.BeautyStoreFinder.Splash"
+        parent="Theme.SplashScreen">
+
+        <!-- Splash background -->
+        <item name="windowSplashScreenBackground">@color/cream</item>
+
+        <!-- Makeup compact logo -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_makeup_compact</item>
+
+        <!-- Main application theme after splash -->
+        <item name="postSplashScreenTheme">@style/Theme.BeautyStoreFinder</item>
+
+    </style>
+
 </resources>
