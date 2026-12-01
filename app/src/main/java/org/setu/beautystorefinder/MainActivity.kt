@@ -11,19 +11,28 @@ import androidx.cardview.widget.CardView
 import timber.log.Timber
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.widget.SwitchCompat
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+
 
         // Load the user's saved theme preference
         val preferences = getSharedPreferences("theme_preferences", MODE_PRIVATE)
         val isNightMode = preferences.getBoolean("night_mode", false)
 
-        AppCompatDelegate.setDefaultNightMode(
+        val selectedMode =
             if (isNightMode) AppCompatDelegate.MODE_NIGHT_YES
             else AppCompatDelegate.MODE_NIGHT_NO
-        )
 
+        // Only change the theme if necessary
+        if (AppCompatDelegate.getDefaultNightMode() != selectedMode) {
+            AppCompatDelegate.setDefaultNightMode(selectedMode)
+        }
+
+        // Initialise the splash screen
+        installSplashScreen()
+
+        super.onCreate(savedInstanceState)
         AppData.initialize(this)
 
         Timber.plant(Timber.DebugTree())
@@ -45,10 +54,14 @@ class MainActivity : AppCompatActivity() {
                 .apply()
 
             // Apply light or night mode
-            AppCompatDelegate.setDefaultNightMode(
+            val newMode =
                 if (isChecked) AppCompatDelegate.MODE_NIGHT_YES
                 else AppCompatDelegate.MODE_NIGHT_NO
-            )
+
+            if (AppCompatDelegate.getDefaultNightMode() != newMode) {
+                AppCompatDelegate.setDefaultNightMode(newMode)
+            }
+
         }
 
 

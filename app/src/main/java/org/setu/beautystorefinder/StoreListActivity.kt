@@ -72,10 +72,11 @@ class StoreListActivity : AppCompatActivity() {
             findViewById<Button>(R.id.returnButton)
 
         returnButton.setOnClickListener {
+            finish()
 
-            startActivity(
-                Intent(this, MainActivity::class.java)
-            )
+//            startActivity(
+//                Intent(this, MainActivity::class.java)
+//            )
         }
     }
 
