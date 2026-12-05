@@ -5,6 +5,12 @@ package org.setu.beautystorefinder.models
 /**
  * Data class representing a beauty store and stores its details.
  * Kotlin automatically generates toString(), equals(), hashCode(), and copy().
+ *
+ * Used throughout the app to store and access beauty store info.
+ * AddEditActivity uses this model when adding or editing a store.
+ * StoreListActivity uses it to display store details.
+ * MapListActivity uses to coordinates to display stores on the map.
+ * BeautyStoreMemStore uses it when saving and loading data using Gson/JSON.
  */
 data class BeautyStoreModel(
     var id:  Long = 0L,
@@ -18,6 +24,10 @@ data class BeautyStoreModel(
     var website: String= "",
     var imageUri: String? = null
 ) {
+    /**
+     * Validates the store's name and coordinates before it is saved
+     * require()throws an IllegalArgumentException if a condition is false.
+     */
     fun validate() {
         require(title.isNotBlank()) {
             "Name must not be empty."
