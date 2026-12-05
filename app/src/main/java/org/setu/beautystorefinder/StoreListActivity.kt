@@ -12,6 +12,15 @@ import android.widget.SearchView
 import androidx.appcompat.app.AlertDialog
 import timber.log.Timber
 
+/**
+ * Displays the saved beauty stores in a RecyclerView
+ *
+ * Uses AppData.beautyStores to retrieve and delete saved stores
+ * Uses BeautyStoreAdapter to display each store in a card
+ * Uses OnBeautyStoreListener to handle clicks and long presses
+ *
+ * Opens AddEditActivity when a store is selected for editing
+ */
 class StoreListActivity : AppCompatActivity() {
 
     private lateinit var recyclerView: RecyclerView
@@ -29,9 +38,13 @@ class StoreListActivity : AppCompatActivity() {
 
 
         // Display saved stores and handle item click/long press actions
+        // The adapter gets its data from BeautyStoreMemStore through AppData
         adapter = BeautyStoreAdapter(
             stores = AppData.beautyStores.findAll(),
 
+
+            // OnBeautyListener passes user interactions
+            // from BeautyStoreAdapter back to this Activity.
             listener = object : OnBeautyStoreListener {
 
                 override fun onBeautyStoreClick(store: BeautyStoreModel) {
@@ -46,12 +59,14 @@ class StoreListActivity : AppCompatActivity() {
         )
 
 
+        // Arranges the RecyclerView items in a vertical scrolling list
         recyclerView.layoutManager =
             LinearLayoutManager(this)
 
         recyclerView.adapter = adapter
 
         //Search - Updated the displayed stores as the user types in the search bar
+        // Calls filterStores() for each change to the search query
         searchView = findViewById(R.id.storeSearchView)
 
         searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
@@ -71,6 +86,9 @@ class StoreListActivity : AppCompatActivity() {
         val returnButton =
             findViewById<Button>(R.id.returnButton)
 
+        // Closes this Activity and returns to the previous screen.
+        // finish() avoids creating another MainActivity instance
+
         returnButton.setOnClickListener {
             finish()
 
@@ -80,6 +98,11 @@ class StoreListActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Called when the Activity becomes active again
+     * Refreshes the store list after returning from AddEditActivity,
+     * while keeping the user's current search query
+     */
     override fun onResume() {
         super.onResume()
 
@@ -94,7 +117,14 @@ class StoreListActivity : AppCompatActivity() {
         }
     }
 
-    // Passes the selected store ID to the Add/Edit Screen
+    /**
+     * Opens AddEditActivity with the selected store's ID
+     * Called by onBeautyStoreClick() when a RecyclerView item is tapped
+     *
+     * AddEditActivity reads the "id" Intent extra to load
+     * the existing store and display its details for editing
+     */
+
     private fun editStore(store: BeautyStoreModel) {
 
         Timber.d("Editing beauty store id=${store.id}, title=${store.title}")
@@ -108,6 +138,14 @@ class StoreListActivity : AppCompatActivity() {
 
         startActivity(intent)
     }
+
+    /**
+     * Shows a confirmation dialog before deleting a store
+     * Called by onBeautyStoreLongClick() when a card is long pressed
+     *
+     * If confirmed, BeautyStoreMemStore.delete() removes the record
+     * and saves the updated list to the JSON file
+     */
 
     private fun deleteStore(store: BeautyStoreModel) {
 
@@ -128,8 +166,16 @@ class StoreListActivity : AppCompatActivity() {
 
     }
 
-    // Filter stores by name or (||) beauty brand, ignoring uppercase/lowercase
+
+    /**
+     * Filters beauty stores by store name or brand
+     * Called by the SearchView, onResume() and after deletion
+     *
+     * Uses findAll() to retrieve stores from BeautyStoreMemStore,
+     * then passes the filtered results to BeautyStoreAdapter.
+     */
     private fun filterStores(query: String){
+        // ignores uppercase/lowercase when matching store names or brands
         val filteredStores = AppData.beautyStores.findAll().filter {
             it.title.contains(query, ignoreCase = true) ||
                     it.brands.contains(query, ignoreCase = true)

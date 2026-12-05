@@ -20,8 +20,18 @@ import android.content.Intent
 
 import org.setu.beautystorefinder.models.BeautyStoreModel
 
+/**
+ * Handles adding new beauty stores and editing existing ones.
+ *
+ * Uses BeautyStoreModel to hold the store details and
+ * AppData.beautyStores to create or update records in BeautyStoreMemStore.
+ *
+ * Connected to MapPickerActivity for selecting store coordinates
+ * and Android's document picker for choosing store images.
+ */
 class AddEditActivity : AppCompatActivity() {
 
+// references the input fields in activity_add_edit.xml
     private lateinit var titleInput: EditText
     private lateinit var descriptionInput: EditText
     private lateinit var xInput: EditText
@@ -34,8 +44,10 @@ class AddEditActivity : AppCompatActivity() {
     private lateinit var addressInput: EditText
     private lateinit var websiteInput: EditText
 
+    // Holds the ID of an existing store if we are editing, or null when adding
     private var editingId: Long? = null
 
+    // Stores coorindates returned from MapPickerActivity
     private var selectedLatitude: Double? = null
     private var selectedLongitude: Double? = null
 
@@ -43,6 +55,10 @@ class AddEditActivity : AppCompatActivity() {
     private lateinit var imagePreview: ImageView
     private var selectedImageUri: Uri? = null
 
+    /**
+     * Opens Android's document picker so users can choose an image.
+     * The selected URI is stored and displayed in the image preview.
+     */
     private val imagePicker =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
             if (uri != null) {
@@ -74,6 +90,7 @@ class AddEditActivity : AppCompatActivity() {
             imagePicker.launch(arrayOf("image/*"))
         }
 
+        // Connect the XML form fields to their Kotlin variables
         titleInput =
             findViewById(R.id.titleInput)
 
@@ -86,6 +103,10 @@ class AddEditActivity : AppCompatActivity() {
         yInput =
             findViewById(R.id.yInput)
 
+        /**
+         * Receives coordinates from MapPickerActivity.
+         * MapPickerActivity returns latitude and longitude using Intent extras.
+         */
 
         val mapPicker =
             registerForActivityResult(
@@ -96,6 +117,7 @@ class AddEditActivity : AppCompatActivity() {
                     selectedLatitude = data.getDoubleExtra("latitude", 0.0)
                     selectedLongitude = data.getDoubleExtra("longitude", 0.0)
 
+                    // Display the selected coordinates in the form fields
                     selectedLatitude?.let {
                         xInput.setText(it.toString())
                     }
@@ -106,6 +128,7 @@ class AddEditActivity : AppCompatActivity() {
                 }
             }
 
+        // Opens MapPickerActivity to let the user select store coordinates.
         findViewById<Button>(R.id.buttonLoc).setOnClickListener {
             val intent = Intent(this, MapPickerActivity::class.java)
 
@@ -113,6 +136,7 @@ class AddEditActivity : AppCompatActivity() {
             val latitude = xInput.text.toString().toDoubleOrNull()
             val longitude = yInput.text.toString().toDoubleOrNull()
 
+            // Pass existing coorindates to the map when both are valid numbers
             if(latitude !=null && longitude !=null){
                 intent.putExtra("latitude", latitude)
                 intent.putExtra("longitude", longitude)
@@ -149,6 +173,7 @@ class AddEditActivity : AppCompatActivity() {
             findViewById<Button>(R.id.cancelButton)
 
         // Checks if a store ID was passed to determine whether we are editing
+        // StoreListActivity and MapListAtivity can open this form for editing
         editingId =
             intent.getLongExtra("id", -1L)
                 .takeIf { it != -1L }
@@ -158,19 +183,27 @@ class AddEditActivity : AppCompatActivity() {
             findViewById<TextView>(R.id.formTitle)
                 .text = "Edit Store"
 
+            // Loads the selected store's daved details into the form
             loadExistingStore(editingId!!)
         }
 
+        // Calls saveStore() when the Save button is pressed
         saveButton.setOnClickListener {
             saveStore()
         }
 
+        // Closes the form without saving changes when Cancel button is press
         cancelButton.setOnClickListener {
             finish()
         }
     }
 
-    // Load the selected store's details into the form for editing
+    /**
+     * Loads the selected store's details into the form for editing
+     * Called from onCreate() when an existing store ID is supplied
+     *
+     * Uses AppData.beautyStores.findOne() to retrieve the record
+     */
     private fun loadExistingStore(id: Long) {
 
         val store =
@@ -188,6 +221,8 @@ class AddEditActivity : AppCompatActivity() {
             return
         }
 
+        // Populate the form fields with the selected store's saved info
+
         titleInput.setText(store.title)
         descriptionInput.setText(store.description)
         xInput.setText(store.x.toString())
@@ -196,6 +231,8 @@ class AddEditActivity : AppCompatActivity() {
         addressInput.setText(store.address)
         websiteInput.setText(store.website)
 
+
+        //  Convert the saved image URI string back into Uri for preview
         selectedImageUri = store.imageUri?.let { Uri.parse(it) }
 
         if (selectedImageUri != null) {
@@ -205,6 +242,7 @@ class AddEditActivity : AppCompatActivity() {
         }
 
 
+        // Select the store's saved category in the dropdown
         val categories = resources.getStringArray(R.array.makeup_categories)
 
         val categoryPosition = categories.indexOf(store.category)
@@ -216,6 +254,13 @@ class AddEditActivity : AppCompatActivity() {
     }
 
 
+    /**
+     * Collects the form inputs and creates or updates a beauty store.
+     * Called when the Save button is pressed.
+     *
+     * The store is saved through AppData.beautyStores, which uses
+     * BeautyStoreMemStore to persist the changes to the JSON file.
+     */
     private fun saveStore() {
 
         val title =
@@ -245,6 +290,7 @@ class AddEditActivity : AppCompatActivity() {
             return
         }
 
+        // toDoubleOrNull() avoids crashing if the user enters invalid text
         val x =
             xInput.text.toString().toDoubleOrNull()
 
@@ -280,6 +326,7 @@ class AddEditActivity : AppCompatActivity() {
 
             )
 
+            // create() assigns an ID, validates the model and saves it to JSON
             AppData.beautyStores.create(store)
             Timber.d("Created beauty store id=${store.id}, title=${store.title}")
 
@@ -305,6 +352,7 @@ class AddEditActivity : AppCompatActivity() {
 
             )
 
+            // update() validates the model and saves changes to JSON
             AppData.beautyStores.update(store)
             Timber.d("Updated beauty store id=${store.id}, title=${store.title}")
 
@@ -315,6 +363,7 @@ class AddEditActivity : AppCompatActivity() {
             ).show()
         }
         } catch (e: IllegalArgumentException) {
+            // Displays validation errors from BeautyStoreModel.validate()
             android.widget.Toast.makeText(
                 this,
                 e.message ?: "Please check the entered values.",
@@ -323,6 +372,7 @@ class AddEditActivity : AppCompatActivity() {
             return
         }
 
+        // Return to the previous activity after saving
         finish()
     }
 }
